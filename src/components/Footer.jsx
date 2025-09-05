@@ -28,18 +28,18 @@ const Footer = () => {
         <Grid item xs={12} md={3} display="flex" flexDirection="column" alignItems={{ xs: 'center', md: 'flex-start' }}>
           <Typography variant="subtitle1" fontWeight={600} mb={0.5}>Company</Typography>
           <Typography variant="body2" sx={{ mb: 0.2 }}>Home</Typography>
-          <Typography variant="body2" sx={{ mb: 0.2 }}>About KitchenCraft</Typography>
+          <Typography variant="body2" sx={{ mb: 0.2 }}>About Food Recipe</Typography>
           <Typography variant="body2">Terms & Privacy</Typography>
         </Grid>
         <Grid item xs={12} md={3} display="flex" flexDirection="column" alignItems={{ xs: 'center', md: 'flex-start' }}>
           <Typography variant="subtitle1" fontWeight={600} mb={0.5}>Contact</Typography>
-          <Typography variant="body2" sx={{ mb: 0.2 }}>+91-98765-43210</Typography>
-          <Typography variant="body2">support@kitchencraft.com</Typography>
+          <Typography variant="body2" sx={{ mb: 0.2 }}>+91 8483824004</Typography>
+          <Typography variant="body2">support@foodrecipe.com</Typography>
         </Grid>
       </Grid>
       <Divider sx={{ bgcolor: 'white', my: 2, opacity: 0.15 }} />
       <Typography variant="caption" align="center" display="block" sx={{ opacity: 0.7, fontSize: 13 }}>
-        © {new Date().getFullYear()} KitchenCraft. All rights reserved. | Developed by Yash Mule
+        © {new Date().getFullYear()} Food Recipe . All rights reserved. | Developed by Yash Mule
       </Typography>
     </Box>
   );
