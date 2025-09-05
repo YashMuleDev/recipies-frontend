@@ -1,14 +1,14 @@
-import React, { useState, useContext } from 'react';
+import { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import MessageService from '../services/MessageService';
-import './Login.css';
+import { Card, CardContent, CardActions, TextField, Button, Typography, Box, Grid } from '@mui/material';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [message, setMessage] = useState(''); // State to hold message
-  const [messageType, setMessageType] = useState(''); // success or error
-  const [open, setOpen] = useState(false); // State to control the snackbar visibility
+  const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState('');
+  const [open, setOpen] = useState(false);
   const { login } = useContext(AuthContext);
 
   const handleSubmit = async (e) => {
@@ -21,45 +21,67 @@ const Login = () => {
       setMessage(error.response?.data?.message || 'Login failed. Please try again.');
       setMessageType('error');
     } finally {
-      setOpen(true); // Show snackbar regardless of success or failure
+      setOpen(true);
       setTimeout(() => {
-        setOpen(false); // Close message after 5 seconds
+        setOpen(false);
       }, 5000);
     }
   };
-  
 
   return (
-   <div className='login-component'>
-     <div className="login-container">
-      <h2>Login</h2>
-      <form onSubmit={handleSubmit} className="login-form">
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
+    <Box minHeight="80vh" display="flex" alignItems="center" justifyContent="center" bgcolor="background.default">
+      <Card sx={{ maxWidth: 400, width: '100%', p: 2, borderRadius: 4, boxShadow: 8 }}>
+        <CardContent>
+          <Typography variant="h5" color="primary" fontWeight={700} align="center" mb={2}>
+            Login
+          </Typography>
+          <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 1 }}>
+            <Grid container spacing={2}>
+              <Grid item xs={12}>
+                <TextField
+                  label="Email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  fullWidth
+                  variant="outlined"
+                  autoComplete="email"
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  label="Password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  fullWidth
+                  variant="outlined"
+                  autoComplete="current-password"
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <Button type="submit" variant="contained" color="primary" fullWidth size="large" sx={{ fontWeight: 600, borderRadius: 2 }}>
+                  Login
+                </Button>
+              </Grid>
+            </Grid>
+          </Box>
+        </CardContent>
+        <CardActions sx={{ justifyContent: 'center' }}>
+          <Typography variant="body2" color="text.secondary">
+            Don&apos;t have an account? <Button href="/register" size="small" color="secondary">Register</Button>
+          </Typography>
+        </CardActions>
+        <MessageService
+          message={message}
+          type={messageType}
+          open={open}
+          handleClose={() => setOpen(false)}
         />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <button type="submit">Login</button>
-      </form>
-
-      {/* MessageService Snackbar */}
-      <MessageService
-        message={message}
-        type={messageType}
-        open={open}
-        handleClose={() => setOpen(false)}
-      />
-    </div>
-   </div>
+      </Card>
+    </Box>
   );
 };
 

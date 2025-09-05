@@ -94,6 +94,54 @@ const deleteRecipe = async (id, token) => {
   }
 };
 
+// Add a recipe to favorites
+const addFavorite = async (recipeId, token) => {
+  try {
+    const config = {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    };
+    const response = await axios.post(`${BASE_URL}/api/auth/favorites/${recipeId}`, {}, config);
+    return response;
+  } catch (error) {
+    console.error('Error adding favorite:', error);
+    throw error;
+  }
+};
+
+// Remove a recipe from favorites
+const removeFavorite = async (recipeId, token) => {
+  try {
+    const config = {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    };
+    const response = await axios.delete(`${BASE_URL}/api/auth/favorites/${recipeId}`, config);
+    return response;
+  } catch (error) {
+    console.error('Error removing favorite:', error);
+    throw error;
+  }
+};
+
+// Get all favorite recipes
+const getFavorites = async (token) => {
+  try {
+    const config = {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    };
+    const response = await axios.get(`${BASE_URL}/api/auth/favorites`, config);
+    return response;
+  } catch (error) {
+    console.error('Error fetching favorites:', error);
+    throw error;
+  }
+};
+
 const recipeService = {
   getAllRecipes,
   getRecipeById,
@@ -101,6 +149,9 @@ const recipeService = {
   addRecipe,
   updateRecipe,
   deleteRecipe,
+  addFavorite,
+  removeFavorite,
+  getFavorites,
 };
 
 export default recipeService;

@@ -1,0 +1,25 @@
+<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="80" height="80" fill="white"/>
+  <!-- Pan base -->
+  <ellipse cx="40" cy="60" rx="24" ry="8" fill="#23232b"/>
+  <rect x="20" y="55" width="40" height="10" rx="5" fill="#23232b"/>
+  <!-- Spatula -->
+  <rect x="55" y="25" width="5" height="28" rx="2.5" fill="#23232b" transform="rotate(25 55 25)"/>
+  <rect x="60" y="40" width="10" height="4" rx="2" fill="#23232b" transform="rotate(25 60 40)"/>
+  <!-- Shaker -->
+  <rect x="18" y="28" width="7" height="14" rx="2" fill="#23232b" transform="rotate(-20 18 28)"/>
+  <circle cx="21.5" cy="28" r="2.5" fill="#23232b"/>
+  <!-- Veggies (red, green) -->
+  <ellipse cx="40" cy="38" rx="3" ry="2" fill="#e53935"/>
+  <ellipse cx="34" cy="34" rx="1.5" ry="1" fill="#e53935"/>
+  <ellipse cx="46" cy="32" rx="1.5" ry="1" fill="#e53935"/>
+  <ellipse cx="38" cy="30" rx="1" ry="0.7" fill="#43a047"/>
+  <ellipse cx="44" cy="36" rx="1" ry="0.7" fill="#43a047"/>
+  <ellipse cx="36" cy="40" rx="1" ry="0.7" fill="#43a047"/>
+  <!-- Dots for spice -->
+  <circle cx="32" cy="38" r="0.5" fill="#FFA000"/>
+  <circle cx="48" cy="34" r="0.5" fill="#FFA000"/>
+  <circle cx="42" cy="42" r="0.5" fill="#FFA000"/>
+  <!-- Brand text -->
+  <text x="40" y="77" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="12" fill="#7B1FA2" font-weight="bold">KitchenCraft</text>
+</svg> 

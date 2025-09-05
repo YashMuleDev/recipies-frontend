@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import "./Register.css";
-import MessageService from '../services/MessageService'; // Import the MessageService component
+import MessageService from '../services/MessageService';
 import { BASE_URL } from '../config/condif';
+import { Card, CardContent, CardActions, TextField, Button, Typography, Box, Grid } from '@mui/material';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -12,9 +12,9 @@ const Register = () => {
     password: "",
   });
 
-  const [message, setMessage] = useState(""); // State for the message content
-  const [type, setType] = useState(""); // State for the message type ('success' or 'error')
-  const [open, setOpen] = useState(false); // State for Snackbar visibility
+  const [message, setMessage] = useState("");
+  const [type, setType] = useState("");
+  const [open, setOpen] = useState(false);
 
   const navigate = useNavigate();
 
@@ -23,25 +23,20 @@ const Register = () => {
   };
 
   const handleClose = () => {
-    setOpen(false); // Close the Snackbar
+    setOpen(false);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       const response = await axios.post(`${BASE_URL}/api/auth/register`, formData);
-      if(response.status === 200 || 201){
-      // Show success message and navigate to another page if needed
+      if(response.status === 200 || response.status === 201){
         setMessage("Registration successful! Redirecting...");
         setType("success");
         setOpen(true);
-        setTimeout(() => navigate("/login"), 3000); // Redirect after 3 seconds
+        setTimeout(() => navigate("/login"), 3000);
       }
-      
     } catch (error) {
-      console.error("Error:", error);
-
-      // Show error message
       if (error.response) {
         setMessage(error.response.data.message || "Registration failed");
       } else {
@@ -53,46 +48,73 @@ const Register = () => {
   };
 
   return (
-    <div className="register-component">
-      <div className="register-container">
-        <h2>Register</h2>
-        <form onSubmit={handleSubmit} className="register-form">
-          <input
-            type="text"
-            name="name"
-            placeholder="Name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-          />
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-          />
-          <input
-            type="password"
-            name="password"
-            placeholder="Password"
-            value={formData.password}
-            onChange={handleChange}
-            required
-          />
-          <button type="submit">Register</button>
-        </form>
-      </div>
-
-      {/* Integrate MessageService */}
-      <MessageService
-        message={message}
-        type={type}
-        open={open}
-        handleClose={handleClose}
-      />
-    </div>
+    <Box minHeight="80vh" display="flex" alignItems="center" justifyContent="center" bgcolor="background.default">
+      <Card sx={{ maxWidth: 400, width: '100%', p: 2, borderRadius: 4, boxShadow: 8 }}>
+        <CardContent>
+          <Typography variant="h5" color="primary" fontWeight={700} align="center" mb={2}>
+            Register
+          </Typography>
+          <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 1 }}>
+            <Grid container spacing={2}>
+              <Grid item xs={12}>
+                <TextField
+                  label="Name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                  fullWidth
+                  variant="outlined"
+                  autoComplete="name"
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  label="Email"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  fullWidth
+                  variant="outlined"
+                  autoComplete="email"
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  label="Password"
+                  name="password"
+                  type="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                  fullWidth
+                  variant="outlined"
+                  autoComplete="new-password"
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <Button type="submit" variant="contained" color="primary" fullWidth size="large" sx={{ fontWeight: 600, borderRadius: 2 }}>
+                  Register
+                </Button>
+              </Grid>
+            </Grid>
+          </Box>
+        </CardContent>
+        <CardActions sx={{ justifyContent: 'center' }}>
+          <Typography variant="body2" color="text.secondary">
+            Already have an account? <Button href="/login" size="small" color="secondary">Login</Button>
+          </Typography>
+        </CardActions>
+        <MessageService
+          message={message}
+          type={type}
+          open={open}
+          handleClose={handleClose}
+        />
+      </Card>
+    </Box>
   );
 };
 

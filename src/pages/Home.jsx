@@ -1,38 +1,42 @@
-import React, { useEffect, useState } from 'react';
-import { RecipeList } from '../components/RecipeCard';  // Import RecipeList
-import recipeService from '../services/recipeService'; // Replace with your service path
-import './Home.css';
+import { useEffect, useState } from 'react';
+import { RecipeList } from '../components/RecipeCard';
+import recipeService from '../services/recipeService';
+import { Box, Typography, CircularProgress } from '@mui/material';
+
 
 const Home = () => {
-  const [recipes, setRecipes] = useState([]); // Initialize as an empty array
-  const [loading, setLoading] = useState(true); // Loading state
+  const [recipes, setRecipes] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchRecipes = async () => {
       try {
-        const response = await recipeService.getAllRecipes(); // Fetch recipes
+        const response = await recipeService.getAllRecipes();
         const recipedata = response.data;
-        recipedata?.reverse(); // Reverse the order of data
-        setRecipes(recipedata); // Set recipes from response
+        recipedata?.reverse();
+        setRecipes(recipedata);
       } catch (error) {
         console.error('Error fetching recipes:', error);
       } finally {
-        setLoading(false); // Stop loading
+        setLoading(false);
       }
     };
-
     fetchRecipes();
   }, []);
 
-  if (loading) return <p>Loading recipes...</p>; // Show loading state
+  if (loading) return (
+    <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+      <CircularProgress color="primary" />
+    </Box>
+  );
 
-  if (!Array.isArray(recipes)) return <p>No recipes available</p>; // Handle invalid response
+  if (!Array.isArray(recipes)) return <Typography align="center">No recipes available</Typography>;
 
   return (
-    <div className='home'>
-      {/* Pass recipes and type to RecipeList */}
-      <RecipeList recipes={recipes} type="common" /> 
-    </div>
+    <Box>
+      
+      <RecipeList recipes={recipes} type="common" />
+    </Box>
   );
 };
 

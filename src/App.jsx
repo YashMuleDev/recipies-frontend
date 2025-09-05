@@ -1,4 +1,4 @@
-import React from 'react';
+import 'react';
 import { Routes, Route } from 'react-router-dom';
 
 import './App.css';
@@ -13,6 +13,7 @@ import ProfilePage from './pages/ProfilePage';
 import ChangePassword from './pages/ChnagePassword';
 import UpdateRecipe from './pages/UpdateRecipe';
 import AuthProvider from './context/AuthContext';
+import SavedRecipes from './pages/SavedRecipes';
 
 const App = () => {
   return (
@@ -28,6 +29,7 @@ const App = () => {
           <Route path="/register" element={<Register />} />
           <Route path="/recipe/:id" element={<RecipeDetails />} />
           <Route path="/update/:id" element={<UpdateRecipe />} />
+          <Route path="/saved" element={<SavedRecipes />} />
         </Routes>
         <Footer />
       </div>

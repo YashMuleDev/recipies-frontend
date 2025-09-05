@@ -7,13 +7,14 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Snackbar,
   CircularProgress,
   Typography,
+  Card,
+  CardContent,
+  Box,
+  Grid
 } from "@mui/material";
-import { Alert } from "@mui/material";
-import { useParams } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import MessageService from "../services/MessageService";
 import { BASE_URL } from '../config/condif';
 
@@ -28,14 +29,13 @@ const UpdateRecipe = () => {
   });
   const recipeId = useParams();
   const navigate = useNavigate();
-  const [existingImage, setExistingImage] = useState(""); // To handle the existing image
-  const [loading, setLoading] = useState(true); // To show a loading state
-  const [openSnackbar, setOpenSnackbar] = useState(false); // Snackbar visibility
-  const [snackbarMessage, setSnackbarMessage] = useState(""); // Snackbar message
-  const [snackbarType, setSnackbarType] = useState("success"); // Success or error type for snackbar
+  const [existingImage, setExistingImage] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [openSnackbar, setOpenSnackbar] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarType, setSnackbarType] = useState("success");
 
   useEffect(() => {
-    // Fetch the recipe data when the component mounts
     const fetchRecipe = async () => {
       try {
         const token = localStorage.getItem("token");
@@ -55,14 +55,14 @@ const UpdateRecipe = () => {
           cuisine: recipe.cuisine,
           difficulty: recipe.difficulty,
         });
-        setExistingImage(recipe.image); // Set the existing image
+        setExistingImage(recipe.image);
         setLoading(false);
       } catch (error) {
-        console.error("Error fetching recipe:", error.message);
-        alert("Failed to fetch recipe details.");
+        setSnackbarMessage("Failed to fetch recipe details.");
+        setSnackbarType("error");
+        setOpenSnackbar(true);
       }
     };
-
     fetchRecipe();
   }, [recipeId]);
 
@@ -71,11 +71,11 @@ const UpdateRecipe = () => {
   };
 
   const handleFileChange = (e) => {
-    const file = e.target.files[0]; // Get the selected file
+    const file = e.target.files[0];
     if (file) {
       setFormData((prevData) => ({
         ...prevData,
-        image: file, // Set the image to the state
+        image: file,
       }));
     }
   };
@@ -83,27 +83,27 @@ const UpdateRecipe = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const formDataImage = new FormData();
-      formDataImage.append("file", formData.image); // Add the image file
-      formDataImage.append("upload_preset", "recipe-imgs"); // Your Cloudinary preset
-
-      const cloudinaryResponse = await axios.post(
-        "https://api.cloudinary.com/v1_1/druir5yzf/image/upload",
-        formDataImage
-      );
-
-      const imageUrl = cloudinaryResponse.data.secure_url;
+      let imageUrl = existingImage;
+      if (formData.image && typeof formData.image !== 'string') {
+        const formDataImage = new FormData();
+        formDataImage.append("file", formData.image);
+        formDataImage.append("upload_preset", "recipe-imgs");
+        const cloudinaryResponse = await axios.post(
+          "https://api.cloudinary.com/v1_1/druir5yzf/image/upload",
+          formDataImage
+        );
+        imageUrl = cloudinaryResponse.data.secure_url;
+      }
       const token = localStorage.getItem("token");
       const updatedRecipeData = {
         title: formData.title,
-        image: imageUrl, // This should be the Cloudinary URL if uploaded
+        image: imageUrl,
         ingredients: formData.ingredients,
         steps: formData.steps,
         cuisine: formData.cuisine,
         difficulty: formData.difficulty,
       };
-
-      const response = await axios.put(
+      await axios.put(
         `${BASE_URL}/api/recipe/${recipeId.id}`,
         updatedRecipeData,
         {
@@ -112,7 +112,6 @@ const UpdateRecipe = () => {
           },
         }
       );
-
       setSnackbarMessage("Recipe updated successfully!");
       setSnackbarType("success");
       setOpenSnackbar(true);
@@ -120,10 +119,6 @@ const UpdateRecipe = () => {
         navigate("/");
       }, 1000);
     } catch (error) {
-      console.error(
-        "Error updating recipe:",
-        error.response?.data || error.message
-      );
       setSnackbarMessage("Failed to update recipe.");
       setSnackbarType("error");
       setOpenSnackbar(true);
@@ -134,111 +129,127 @@ const UpdateRecipe = () => {
     setOpenSnackbar(false);
   };
 
-  if (loading) return <CircularProgress />; // Show loading spinner while fetching recipe data
+  if (loading) return (
+    <Box minHeight="60vh" display="flex" alignItems="center" justifyContent="center">
+      <CircularProgress color="primary" />
+    </Box>
+  );
 
   return (
-    <div className="update-recipe-container">
-      <MessageService
-        message={snackbarMessage}
-        type={snackbarType}
-        open={openSnackbar}
-        handleClose={handleCloseSnackbar}
-      />
-
-      <Typography variant="h4" gutterBottom>
-        Update Recipe
-      </Typography>
-
-      <form onSubmit={handleSubmit} className="update-recipe-form">
-        <TextField
-          label="Title"
-          variant="outlined"
-          fullWidth
-          margin="normal"
-          name="title"
-          value={formData.title}
-          onChange={handleChange}
-          required
+    <Box minHeight="80vh" display="flex" alignItems="center" justifyContent="center" bgcolor="background.default">
+      <Card sx={{ maxWidth: 600, width: '100%', p: 2, borderRadius: 4, boxShadow: 8 }}>
+        <CardContent>
+          <Typography variant="h5" color="primary" fontWeight={700} align="center" mb={2}>
+            Update Recipe
+          </Typography>
+          <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 1 }}>
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  label="Title"
+                  name="title"
+                  value={formData.title}
+                  onChange={handleChange}
+                  required
+                  fullWidth
+                  variant="outlined"
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <Button
+                  variant="outlined"
+                  component="label"
+                  fullWidth
+                  sx={{ height: '56px' }}
+                >
+                  {formData.image && typeof formData.image !== 'string' ? formData.image.name : 'Upload New Image'}
+                  <input
+                    type="file"
+                    name="image"
+                    accept="image/*"
+                    hidden
+                    onChange={handleFileChange}
+                  />
+                </Button>
+                {existingImage && (
+                  <Box mt={2} display="flex" justifyContent="center">
+                    <img
+                      src={existingImage}
+                      alt="Recipe"
+                      style={{ width: "120px", borderRadius: 8 }}
+                    />
+                  </Box>
+                )}
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  label="Ingredients (comma-separated)"
+                  name="ingredients"
+                  value={formData.ingredients}
+                  onChange={handleChange}
+                  required
+                  fullWidth
+                  multiline
+                  minRows={2}
+                  variant="outlined"
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  label="Preparation Steps (comma-separated)"
+                  name="steps"
+                  value={formData.steps}
+                  onChange={handleChange}
+                  required
+                  fullWidth
+                  multiline
+                  minRows={2}
+                  variant="outlined"
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  label="Cuisine Type"
+                  name="cuisine"
+                  value={formData.cuisine}
+                  onChange={handleChange}
+                  required
+                  fullWidth
+                  variant="outlined"
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <FormControl fullWidth>
+                  <InputLabel id="difficulty-label">Difficulty</InputLabel>
+                  <Select
+                    labelId="difficulty-label"
+                    name="difficulty"
+                    value={formData.difficulty}
+                    label="Difficulty"
+                    onChange={handleChange}
+                  >
+                    <MenuItem value="Easy">Easy</MenuItem>
+                    <MenuItem value="Medium">Medium</MenuItem>
+                    <MenuItem value="Hard">Hard</MenuItem>
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={12}>
+                <Button type="submit" variant="contained" color="primary" fullWidth size="large" sx={{ fontWeight: 600, borderRadius: 2 }}>
+                  Update Recipe
+                </Button>
+              </Grid>
+            </Grid>
+          </Box>
+        </CardContent>
+        <MessageService
+          message={snackbarMessage}
+          type={snackbarType}
+          open={openSnackbar}
+          handleClose={handleCloseSnackbar}
         />
-
-        <TextField
-          label="Ingredients"
-          variant="outlined"
-          fullWidth
-          margin="normal"
-          name="ingredients"
-          value={formData.ingredients}
-          onChange={handleChange}
-          required
-          multiline
-          rows={4}
-        />
-
-        <TextField
-          label="Steps"
-          variant="outlined"
-          fullWidth
-          margin="normal"
-          name="steps"
-          value={formData.steps}
-          onChange={handleChange}
-          required
-          multiline
-          rows={4}
-        />
-
-        <TextField
-          label="Cuisine"
-          variant="outlined"
-          fullWidth
-          margin="normal"
-          name="cuisine"
-          value={formData.cuisine}
-          onChange={handleChange}
-          required
-        />
-
-        <FormControl fullWidth margin="normal">
-          <InputLabel>Difficulty</InputLabel>
-          <Select
-            value={formData.difficulty}
-            onChange={handleChange}
-            name="difficulty"
-            label="Difficulty"
-          >
-            <MenuItem value="Easy">Easy</MenuItem>
-            <MenuItem value="Medium">Medium</MenuItem>
-            <MenuItem value="Hard">Hard</MenuItem>
-          </Select>
-        </FormControl>
-
-        <div>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            style={{ marginTop: "20px" }}
-          />
-          {existingImage && (
-            <img
-              src={existingImage}
-              alt="Recipe"
-              style={{ marginTop: "20px", width: "200px" }}
-            />
-          )}
-        </div>
-
-        <Button
-          type="submit"
-          variant="contained"
-          color="primary"
-          fullWidth
-          style={{ marginTop: "20px" }}
-        >
-          Update Recipe
-        </Button>
-      </form>
-    </div>
+      </Card>
+    </Box>
   );
 };
 

@@ -2,68 +2,76 @@ import React, { useEffect, useState } from 'react';
 import { RecipeList } from '../components/RecipeCard';
 import recipeService from '../services/recipeService';
 import MessageService from '../services/MessageService';
+import { Card, CardContent, Typography, Box, CircularProgress } from '@mui/material';
 
 const ProfilePage = () => {
-  const [user, setUser] = useState(null); // User data (name, etc.)
-  const [userRecipes, setUserRecipes] = useState([]); // Recipes added by the user
-  const [loading, setLoading] = useState(true); // Loading state for the recipes
-  const [message,setMssage]=useState("")
-  const [messageType,setMessageType]=useState("")
-  const [open, setOpen] = useState(false); // State to control the snackbar visibility
-  
+  const [user, setUser] = useState(null);
+  const [userRecipes, setUserRecipes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [message, setMssage] = useState("");
+  const [messageType, setMessageType] = useState("");
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const storedUser = localStorage.getItem('usrname');
-    setUser(storedUser)
-    fetchRecipes(storedUser)
+    setUser(storedUser);
+    fetchRecipes(storedUser);
   }, []);
 
-    const fetchRecipes = async (storedUser) => {
-      try {
-        const response = await recipeService.getRecipesByUserName(storedUser); // Fetch recipes
-        const recipidata = response.data;
-        // Reverse the order of data
-        if(recipidata.length>0){
-          recipidata.reverse();
-        setUserRecipes(recipidata); // Set recipes from response
-        setMssage(" recipes found")
-       setMessageType("success")
-       setOpen(true);
-        }else{
-          setMssage("no recipes found")
-          setMessageType("error")
-          setOpen(true);
-        }
-      } catch (error) {
-        console.error('Error fetching recipes:', error);
-      } finally {
-        setLoading(false); // Stop loading
+  const fetchRecipes = async (storedUser) => {
+    try {
+      const response = await recipeService.getRecipesByUserName(storedUser);
+      const recipidata = response.data;
+      if (recipidata.length > 0) {
+        recipidata.reverse();
+        setUserRecipes(recipidata);
+        setMssage('Recipes found');
+        setMessageType('success');
+        setOpen(true);
+      } else {
+        setMssage('No recipes found');
+        setMessageType('error');
+        setOpen(true);
       }
-    };
+    } catch (error) {
+      setMssage('Error fetching recipes');
+      setMessageType('error');
+      setOpen(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  if (loading) return (
+    <Box minHeight="60vh" display="flex" alignItems="center" justifyContent="center">
+      <CircularProgress color="primary" />
+    </Box>
+  );
 
-
-  if (loading) return <p>Loading profile...</p>; // Show loading state
-
-  if (!user) return <p>No user found</p>; // Handle case where no user data is found
+  if (!user) return <Typography align="center">No user found</Typography>;
 
   return (
-    <>
-    {/* MessageService Snackbar */}
-    <MessageService
+    <Box minHeight="80vh" display="flex" flexDirection="column" alignItems="center" justifyContent="flex-start" bgcolor="background.default" px={{ xs: 1, sm: 2, md: 4 }} py={4}>
+      <MessageService
         message={message}
         type={messageType}
         open={open}
         handleClose={() => setOpen(false)}
       />
-
-    <div className="profile-page">
-      <h1>{user}'s Profile</h1>
-      <h3>Recipes added by {user}</h3>
-      <RecipeList recipes={userRecipes} type="user" /> {/* Pass 'user' type to RecipeList */}
-    </div>
-    </>
-    
+      <Card sx={{ width: '100%', maxWidth: 600, mb: 4, borderRadius: 4, boxShadow: 8 }}>
+        <CardContent>
+          <Typography variant="h5" color="primary" fontWeight={700} align="center" mb={1}>
+            {user}&apos;s Profile
+          </Typography>
+          <Typography variant="subtitle1" color="text.secondary" align="center">
+            Recipes added by {user}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Box width="100%">
+        <RecipeList recipes={userRecipes} type="user" />
+      </Box>
+    </Box>
   );
 };
 
